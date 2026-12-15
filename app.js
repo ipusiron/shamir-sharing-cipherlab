@@ -22,6 +22,9 @@
       $('tab-' + name).tabIndex = selected ? 0 : -1;
       $('panel-' + name).hidden = !selected;
     }
+    for (const id of ['linear-status', 'hand-status']) {
+      if ($(id).textContent) $(id).textContent = t('invalidInput');
+    }
     window.renderShamirIntro?.();
     window.renderShamirHand?.();
     window.renderShamirExtra?.();
@@ -58,6 +61,7 @@
   const resetSelections = () => { s.fewer=Array.from({length:Math.max(0,s.k-1)},(_,i)=>i+1);s.selected=initialEnough();s.candidate=s.c[0];s.all=false; };
   function choices(id, from, to, value) { const el=$(id); el.replaceChildren(...Array.from({length:to-from+1},(_,i)=>{const o=E('option',from+i);o.value=String(from+i);o.selected=from+i===value;return o;})); }
   function controls() {
+    $('hand-status').textContent='';
     $('prime').value=String(s.p); choices('threshold',1,s.n,s.k); choices('share-count',s.k,Math.min(s.p-1,8),s.n);
     $('secret').max=String(s.p-1); $('secret').value=String(s.c[0]); $('coefficient-inputs').replaceChildren();
     for(let i=1;i<s.k;i++){const label=E('label'),input=E('input'); input.type='number';input.min='0';input.max=String(s.p-1);input.value=String(s.c[i]);input.dataset.coefficient=String(i);label.append(E('span',`a${'₀₁₂₃₄₅₆₇₈₉'[i]}`),input);$('coefficient-inputs').append(label);}
@@ -208,8 +212,8 @@
   $('prime').addEventListener('change',()=>{s.p=Number($('prime').value);s.n=Math.min(s.n,s.p-1);s.k=Math.min(s.k,s.n);s.c=s.c.slice(0,s.k).map(v=>G.mod(v,s.p));resetSelections();controls();render();});
   $('threshold').addEventListener('change',()=>{s.k=Number($('threshold').value);s.c=Array.from({length:s.k},(_,i)=>s.c[i]||0);resetSelections();controls();render();});
   $('share-count').addEventListener('change',()=>{s.n=Number($('share-count').value);resetSelections();controls();render();});
-  $('secret').addEventListener('change',()=>{const v=Number($('secret').value);if(!Number.isInteger(v)||v<0||v>=s.p){$('hand-status').textContent=t('invalidInput');$('secret').value=String(s.c[0]);return;}s.c[0]=v;$('hand-status').textContent='';render();});
-  $('coefficient-inputs').addEventListener('change',e=>{const i=Number(e.target.dataset.coefficient),v=Number(e.target.value);if(!i)return;if(!Number.isInteger(v)||v<0||v>=s.p){$('hand-status').textContent=t('invalidInput');e.target.value=String(s.c[i]);return;}s.c[i]=v;$('hand-status').textContent='';render();});
+  $('secret').addEventListener('change',()=>{const v=$('secret').valueAsNumber;if(!Number.isInteger(v)||v<0||v>=s.p){$('hand-status').textContent=t('invalidInput');$('secret').value=String(s.c[0]);return;}s.c[0]=v;$('hand-status').textContent='';render();});
+  $('coefficient-inputs').addEventListener('change',e=>{const i=Number(e.target.dataset.coefficient),v=e.target.valueAsNumber;if(!i)return;if(!Number.isInteger(v)||v<0||v>=s.p){$('hand-status').textContent=t('invalidInput');e.target.value=String(s.c[i]);return;}s.c[i]=v;$('hand-status').textContent='';render();});
   $('random-coefficients').addEventListener('click',()=>{const limit=256-256%s.p;
     for(let i=1;i<s.k;i++){let value;do{const b=new Uint8Array(1);crypto.getRandomValues(b);value=b[0];}while(value>=limit);s.c[i]=value%s.p;}
     controls();render();});
