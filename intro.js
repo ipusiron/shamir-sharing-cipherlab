@@ -189,7 +189,7 @@
     render();
   });
   for(const [id,key] of [['linear-secret','secret'],['linear-slope','slope']])$(id).addEventListener('change',()=>{
-    const value=Number($(id).value);
+    const value=$(id).valueAsNumber;
     if(!Number.isInteger(value)||value<0||value>=p){$('linear-status').textContent=t('invalidInput');$(id).value=String(state[key]);return;}
     state[key]=value;state.one=Math.min(3,state.n);state.two=defaultPair();state.candidate=0;$('linear-status').textContent='';render();
   });

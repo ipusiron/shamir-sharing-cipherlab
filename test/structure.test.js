@@ -42,3 +42,10 @@ test('E: wording and original SHA-256 bytes from Day118 main 2c1afac', () => {
   const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname, '..', 'sha256-core.js'))).digest('hex');
   assert.equal(hash, '8b8f66a17ac3dd93503c8390652cb9150b6d8a9e8788364e9d6f26b9c3e67246');
 });
+
+test('Numeric editors keep empty inputs distinct from zero and retranslate validation feedback', () => {
+  assert.ok(intro.includes('const value=$(id).valueAsNumber;'));
+  assert.ok(app.includes("const v=$('secret').valueAsNumber;"));
+  assert.ok(app.includes('v=e.target.valueAsNumber;'));
+  assert.match(app, /\['linear-status', 'hand-status'\][^}]*'invalidInput'/);
+});
